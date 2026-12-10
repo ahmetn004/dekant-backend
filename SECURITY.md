@@ -21,6 +21,12 @@
 - ObjectId validation, regex escaping, pagination limits, and field whitelists
 - Centralized sanitized errors and sensitive request logging avoidance
 - General, authentication, and order rate limits
+- Wishlist mutations and admin user-management routes inherit the general API rate limit
+- Wishlist and admin identifier parameters require validated MongoDB ObjectIds
+- Admin role changes cannot change the acting administrator's own role
+- Deactivating an account revokes every active refresh token for that user
+- User listings exclude password fields and refresh-token records
+- Product image values accept only HTTPS URLs or constrained `/perfumes/*.jpg`, `.jpeg`, `.png`, or `.webp` paths
 
 ## Pre-deployment checklist
 

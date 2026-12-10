@@ -1,8 +1,22 @@
 const mongoose = require('mongoose');
 
-const httpsUrl = {
-  validator: (value) => /^https:\/\/[^\s]+$/i.test(value),
-  message: 'Images must be valid HTTPS URLs'
+function validImage(value) {
+  if (typeof value !== 'string' || value.length > 2048 || /\s/.test(value) || value.includes('..') || value.includes('\\') || value.startsWith('//')) return false;
+  if (value.startsWith('/perfumes/')) {
+    return /^\/perfumes\/[^/]+\.(jpg|jpeg|png|webp)$/i.test(value);
+  }
+  if (!/^https:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+
+const imageValidator = {
+  validator: validImage,
+  message: 'Images must be HTTPS URLs or valid /perfumes/ relative paths'
 };
 
 const variantSchema = new mongoose.Schema({
@@ -21,7 +35,7 @@ const productSchema = new mongoose.Schema({
   description: { type: String, required: true, trim: true, maxlength: 5000 },
   gender: { type: String, enum: ['muski', 'zenski', 'unisex'], required: true },
   concentration: { type: String, enum: ['EDP', 'EDT', 'Parfem', 'EDC', 'Ostalo'], required: true },
-  images: { type: [{ type: String, maxlength: 2048, validate: httpsUrl }], default: [], maxlength: 10 },
+  images: { type: [{ type: String, maxlength: 2048, validate: imageValidator }], default: [], maxlength: 10 },
   notes: {
     top: { type: [{ type: String, maxlength: 100 }], default: [] },
     heart: { type: [{ type: String, maxlength: 100 }], default: [] },

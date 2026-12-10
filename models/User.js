@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'admin'], default: 'user', required: true },
   phone: { type: String, trim: true, maxlength: 30, default: '' },
   address: { type: addressSchema, default: () => ({}) },
+  wishlist: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }], default: [] },
   isActive: { type: Boolean, default: true },
   failedLoginAttempts: { type: Number, default: 0, min: 0, max: 100 },
   lockUntil: { type: Date, default: null },

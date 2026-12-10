@@ -6,6 +6,17 @@ const admin = require('../middleware/admin');
 const c = require('../controllers/productController');
 
 const objectId = (value) => /^[a-f\d]{24}$/i.test(value);
+const validImage = (value) => {
+  if (typeof value !== 'string' || /\s/.test(value) || value.includes('..') || value.includes('\\') || value.startsWith('//')) return false;
+  if (value.startsWith('/perfumes/')) return /^\/perfumes\/[^/]+\.(jpg|jpeg|png|webp)$/i.test(value);
+  if (!/^https:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !!url.hostname;
+  } catch {
+    return false;
+  }
+};
 const productBody = [
   body('name').optional().isString().trim().isLength({ min: 1, max: 150 }),
   body('brand').optional().isString().trim().isLength({ min: 1, max: 100 }),
@@ -14,6 +25,7 @@ const productBody = [
   body('gender').optional().isIn(['muski', 'zenski', 'unisex']),
   body('concentration').optional().isIn(['EDP', 'EDT', 'Parfem', 'EDC', 'Ostalo']),
   body('images').optional().isArray({ max: 10 }),
+  body('images.*').optional().custom(validImage).withMessage('Images must be HTTPS URLs or valid /perfumes/ relative paths'),
   body('notes').optional().isObject(),
   body('isFeatured').optional().isBoolean(),
   body('isActive').optional().isBoolean(),
