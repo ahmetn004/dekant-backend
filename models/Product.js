@@ -34,7 +34,6 @@ const productSchema = new mongoose.Schema({
   variants: { type: [variantSchema], default: [], validate: (v) => v.length <= 30 }
 }, { timestamps: true, strict: 'throw', toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
-productSchema.index({ slug: 1 }, { unique: true });
 productSchema.index({ name: 'text', brand: 'text' });
 
 productSchema.virtual('minPrice').get(function () {

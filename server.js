@@ -70,6 +70,10 @@ app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api', require('./routes/reviewRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'API radi' });
+});
+
 app.use(notFound);
 app.use(errorHandler);
 

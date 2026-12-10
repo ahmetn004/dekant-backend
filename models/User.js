@@ -25,8 +25,6 @@ const userSchema = new mongoose.Schema({
   passwordChangedAt: { type: Date, default: null }
 }, { timestamps: true, strict: 'throw' });
 
-userSchema.index({ email: 1 }, { unique: true });
-
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
