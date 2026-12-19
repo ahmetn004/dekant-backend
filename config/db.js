@@ -10,7 +10,7 @@ async function connectDB() {
     });
     console.log('MongoDB connected');
   } catch (error) {
-    console.error('Database connection failed:', error.name || 'UnknownError');
+    console.error('Database connection failed:', error.message);
     process.exit(1);
   }
 }
