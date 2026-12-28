@@ -26,6 +26,7 @@ async function expandSets(sets, session) {
 }
 
 exports.create = catchAsync(async (req, res) => {
+  if (req.user.role === 'admin') throw new AppError('Admin nalog ne može da naručuje.', 403);
   const { items, sets = [], shippingAddress, paymentMethod, note } = req.body;
   const session = await mongoose.startSession();
   let order;
