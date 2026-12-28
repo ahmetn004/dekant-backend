@@ -3,6 +3,7 @@ const { param, body, query } = require('express-validator');
 const validate = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const upload = require('../middleware/upload');
 const c = require('../controllers/productController');
 
 const objectId = (value) => /^[a-f\d]{24}$/i.test(value);
@@ -24,6 +25,10 @@ const productBody = [
   body('description').optional().isString().trim().isLength({ max: 5000 }),
   body('gender').optional().isIn(['muski', 'zenski', 'unisex']),
   body('concentration').optional().isIn(['EDP', 'EDT', 'Parfem', 'EDC', 'Ostalo']),
+  body('houseType').optional().isIn(['niche', 'dizajnerski', 'arapski']),
+  body('scentFamily').optional().isIn(['Topli', 'Svježi', 'Cvjetni', 'Voćni', 'Drvenasti']),
+  body('accentColor').optional().matches(/^#[0-9a-f]{6}$/i),
+  body('liquidColor').optional().matches(/^#[0-9a-f]{6}$/i),
   body('images').optional().isArray({ max: 10 }),
   body('images.*').optional().custom(validImage).withMessage('Images must be HTTPS URLs or valid /perfumes/ relative paths'),
   body('notes').optional().isObject(),
@@ -48,9 +53,10 @@ router.get('/', [
 ], validate, c.list);
 router.get('/brands', c.brands);
 router.get('/:idOrSlug', c.getOne);
-router.post('/', auth, admin, productBody, validate, c.create);
+router.post('/', auth, admin, body('name').isString().trim().notEmpty(), body('brand').isString().trim().notEmpty(), productBody, validate, c.create);
 router.put('/:id', auth, admin, param('id').custom(objectId), productBody, validate, c.update);
 router.delete('/:id', auth, admin, param('id').custom(objectId), validate, c.remove);
+router.post('/:id/image', auth, admin, param('id').custom(objectId), validate, upload, c.setImage);
 router.post('/:id/variants', auth, admin, param('id').custom(objectId),
   body('label').isString().isLength({ min: 1, max: 50 }),
   body('type').isIn(['dekant', 'original']),

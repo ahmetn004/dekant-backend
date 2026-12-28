@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const RefreshToken = require('../models/RefreshToken');
 const AppError = require('../utils/appError');
@@ -14,8 +15,8 @@ exports.list = catchAsync(async (req, res) => {
   if (req.query.search) {
     const term = escapeRegex(String(req.query.search).slice(0, 100));
     filter.$or = [
-      { name: { $regex: term, $options: 'i' } },
-      { email: { $regex: term, $options: 'i' } }
+      { name: mongoose.trusted({ $regex: term, $options: 'i' }) },
+      { email: mongoose.trusted({ $regex: term, $options: 'i' }) }
     ];
   }
   const [items, total] = await Promise.all([

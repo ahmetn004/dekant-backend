@@ -1,22 +1,41 @@
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const SetDiscount = require('../models/SetDiscount');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const pick = require('../utils/pick');
 
+// Popust za set. Cijena svakog dekanta se zaokružuje na 10 RSD, isto kao u prikazu na stranici.
+function setPrice(price, percent) {
+  return percent ? Math.round(price * (100 - percent) / 1000) * 10 : price;
+}
+
+// Pretvara setove u obične stavke sa popustom koji važi za broj dekanata u setu.
+async function expandSets(sets, session) {
+  if (!sets.length) return [];
+  const tiers = await SetDiscount.find().session(session);
+  return sets.flatMap((set, index) => {
+    if (new Set(set.map((entry) => entry.product)).size !== set.length) {
+      throw new AppError('Isti parfem ne može dva puta u isti set.', 400);
+    }
+    const percent = Math.max(0, ...tiers.filter((tier) => set.length >= tier.minItems).map((tier) => tier.percent));
+    if (!percent) throw new AppError('Akcija za set se promijenila. Složi set ponovo.', 409);
+    return set.map(({ product, variantId }) => ({ product, variantId, quantity: 1, percent, setId: String(index + 1) }));
+  });
+}
+
 exports.create = catchAsync(async (req, res) => {
-  const { items, shippingAddress, paymentMethod, note } = req.body;
+  const { items, sets = [], shippingAddress, paymentMethod, note } = req.body;
   const session = await mongoose.startSession();
   let order;
   try {
     await session.withTransaction(async () => {
-      if (!Array.isArray(items) || items.length < 1 || items.length > 20) {
-        throw new AppError('An order must contain 1 to 20 items', 400);
-      }
+      const lines = [...items.map(({ product, variantId, quantity }) => ({ product, variantId, quantity })), ...await expandSets(sets, session)];
+      if (!lines.length) throw new AppError('Korpa je prazna.', 400);
       const computedItems = [];
       let itemsPrice = 0;
-      for (const input of items) {
+      for (const input of lines) {
         if (!mongoose.isValidObjectId(input.product) || !mongoose.isValidObjectId(input.variantId)) {
           throw new AppError('Invalid product or variant identifier', 400);
         }
@@ -28,24 +47,29 @@ exports.create = catchAsync(async (req, res) => {
         const variant = product.variants.id(input.variantId);
         if (!variant || !variant.isActive) throw new AppError('Product variant not found', 404);
 
+        if (input.setId && variant.type !== 'dekant') throw new AppError('Set se slaže samo od dekanata.', 400);
+
         // Conditional stock update prevents overselling even under concurrent requests.
         const updated = await Product.updateOne(
           {
             _id: product._id,
-            variants: {
+            // trusted: sanitizeFilter bi inače operator pretvorio u običnu vrijednost.
+            variants: mongoose.trusted({
               $elemMatch: {
                 _id: variant._id,
                 isActive: true,
                 stock: { $gte: input.quantity }
               }
-            }
+            })
           },
           { $inc: { 'variants.$[variant].stock': -input.quantity } },
           { arrayFilters: [{ 'variant._id': variant._id }], session }
         );
-        if (updated.modifiedCount !== 1) throw new AppError('Insufficient stock', 409);
+        if (updated.modifiedCount !== 1) throw new AppError(`Nema dovoljno na stanju: ${product.name}, ${variant.volumeMl} ml.`, 409);
 
-        const linePrice = variant.price * input.quantity;
+        // Popust samo iz expandSets; polja iz zahtjeva se ne koriste.
+        const price = setPrice(variant.price, input.percent);
+        const linePrice = price * input.quantity;
         itemsPrice += linePrice;
         computedItems.push({
           product: product._id,
@@ -54,7 +78,8 @@ exports.create = catchAsync(async (req, res) => {
           label: variant.label,
           type: variant.type,
           volumeMl: variant.volumeMl,
-          price: variant.price,
+          price,
+          setId: input.setId || '',
           quantity: input.quantity
         });
       }
@@ -121,5 +146,11 @@ exports.updateStatus = catchAsync(async (req, res) => {
     }
   }
   await order.save();
+  res.json({ success: true, data: order });
+});
+
+exports.updatePayment = catchAsync(async (req, res) => {
+  const order = await Order.findByIdAndUpdate(req.params.id, { $set: { isPaid: req.body.isPaid } }, { returnDocument: 'after' });
+  if (!order) throw new AppError('Order not found', 404);
   res.json({ success: true, data: order });
 });

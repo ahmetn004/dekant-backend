@@ -33,6 +33,9 @@ app.use(helmet({
   referrerPolicy: { policy: 'no-referrer' }
 }));
 
+// Prije opšteg CORS-a i limita: slike su javne i imaju svoja pravila.
+app.use('/api/images', require('./routes/imageRoutes'));
+
 const allowedOrigins = process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean);
 app.use(cors({
   origin(origin, callback) {
@@ -68,6 +71,7 @@ app.use('/api', generalLimiter);
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api', require('./routes/reviewRoutes'));
+app.use('/api/set-discounts', require('./routes/setDiscountRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/wishlist', require('./routes/wishlistRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));

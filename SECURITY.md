@@ -20,7 +20,8 @@
 - Server-calculated order prices
 - ObjectId validation, regex escaping, pagination limits, and field whitelists
 - Centralized sanitized errors and sensitive request logging avoidance
-- General, authentication, and order rate limits
+- General, authentication, order, and image rate limits
+- Image uploads are admin only, limited to 2 MB, and checked by file content (JPEG, PNG, WebP); images are served with `nosniff` and a fixed Content-Type
 - Wishlist mutations and admin user-management routes inherit the general API rate limit
 - Wishlist and admin identifier parameters require validated MongoDB ObjectIds
 - Admin role changes cannot change the acting administrator's own role

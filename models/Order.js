@@ -8,12 +8,13 @@ const itemSchema = new mongoose.Schema({
   type: { type: String, enum: ['dekant', 'original'], required: true },
   volumeMl: { type: Number, required: true, min: 1 },
   price: { type: Number, required: true, min: 0 },
+  setId: { type: String, maxlength: 10, default: '' },
   quantity: { type: Number, required: true, min: 1, max: 10, validate: Number.isInteger }
 }, { _id: false, strict: 'throw' });
 
 const orderSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-  items: { type: [itemSchema], required: true, validate: (v) => v.length >= 1 && v.length <= 20 },
+  items: { type: [itemSchema], required: true, validate: (v) => v.length >= 1 && v.length <= 70 },
   shippingAddress: {
     fullName: { type: String, required: true, maxlength: 100 },
     phone: { type: String, required: true, maxlength: 30 },
@@ -30,6 +31,7 @@ const orderSchema = new mongoose.Schema({
     type: String, enum: ['na cekanju', 'potvrdjeno', 'poslato', 'isporuceno', 'otkazano'],
     default: 'na cekanju'
   },
+  isPaid: { type: Boolean, default: false },
   note: { type: String, maxlength: 1000, default: '' }
 }, { timestamps: true, strict: 'throw' });
 

@@ -32,9 +32,15 @@ const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 150 },
   brand: { type: String, required: true, trim: true, maxlength: 100 },
   slug: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 180 },
-  description: { type: String, required: true, trim: true, maxlength: 5000 },
+  description: { type: String, default: '', trim: true, maxlength: 5000 },
   gender: { type: String, enum: ['muski', 'zenski', 'unisex'], required: true },
   concentration: { type: String, enum: ['EDP', 'EDT', 'Parfem', 'EDC', 'Ostalo'], required: true },
+  houseType: { type: String, enum: ['niche', 'dizajnerski', 'arapski'], default: 'dizajnerski' },
+  scentFamily: { type: String, enum: ['Topli', 'Svježi', 'Cvjetni', 'Voćni', 'Drvenasti'], default: 'Topli' },
+  accentColor: { type: String, match: /^#[0-9a-f]{6}$/i, default: '#b08a4e' },
+  liquidColor: { type: String, match: /^#[0-9a-f]{6}$/i, default: '#b9812f' },
+  // Slika iz baze. Polje images ostaje samo zbog proizvoda sa starim URL-om.
+  image: { type: mongoose.Schema.Types.ObjectId, ref: 'Image', default: null },
   images: { type: [{ type: String, maxlength: 2048, validate: imageValidator }], default: [], maxlength: 10 },
   notes: {
     top: { type: [{ type: String, maxlength: 100 }], default: [] },
@@ -50,6 +56,10 @@ const productSchema = new mongoose.Schema({
 
 productSchema.index({ name: 'text', brand: 'text' });
 
+productSchema.virtual('imageUrl').get(function () {
+  if (this.image) return `/api/images/${this.image}`;
+  return this.images?.[0] || null;
+});
 productSchema.virtual('minPrice').get(function () {
   const active = this.variants.filter((v) => v.isActive);
   return active.length ? Math.min(...active.map((v) => v.price)) : null;

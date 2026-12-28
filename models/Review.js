@@ -20,9 +20,10 @@ async function recalculate(productId) {
   );
 }
 
-reviewSchema.post('save', function () { recalculate(this.product).catch(console.error); });
+// Odgovor čeka novi prosjek, da prodavnica odmah povuče tačnu ocjenu
+reviewSchema.post('save', function () { return recalculate(this.product).catch(console.error); });
 reviewSchema.post('findOneAndDelete', function (doc) {
-  if (doc) recalculate(doc.product).catch(console.error);
+  return doc ? recalculate(doc.product).catch(console.error) : undefined;
 });
 
 module.exports = mongoose.model('Review', reviewSchema);

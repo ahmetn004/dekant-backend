@@ -17,10 +17,14 @@ const addressRules = [
 ];
 
 router.post('/', orderLimiter, auth,
-  body('items').isArray({ min: 1, max: 20 }),
+  body('items').isArray({ max: 20 }),
   body('items.*.product').custom(objectId),
   body('items.*.variantId').custom(objectId),
   body('items.*.quantity').isInt({ min: 1, max: 10 }),
+  body('sets').optional().isArray({ max: 5 }),
+  body('sets.*').isArray({ min: 2, max: 10 }),
+  body('sets.*.*.product').custom(objectId),
+  body('sets.*.*.variantId').custom(objectId),
   body('paymentMethod').isIn(['pouzecem', 'kartica']),
   body('note').optional().isString().isLength({ max: 1000 }),
   ...addressRules, validate, c.create);
@@ -33,5 +37,9 @@ router.put('/:id/status', auth, admin,
   param('id').custom(objectId),
   body('status').isIn(['na cekanju', 'potvrdjeno', 'poslato', 'isporuceno', 'otkazano']),
   validate, c.updateStatus);
+
+router.put('/:id/payment', auth, admin,
+  param('id').custom(objectId), body('isPaid').isBoolean({ strict: true }),
+  validate, c.updatePayment);
 
 module.exports = router;

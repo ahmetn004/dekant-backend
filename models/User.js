@@ -29,7 +29,8 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  if (!this.isNew) this.passwordChangedAt = new Date();
+  // Na cijelu sekundu, kao iat u tokenu: inače bi token izdat odmah poslije promjene bio odbijen
+  if (!this.isNew) this.passwordChangedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
 });
 
 userSchema.methods.comparePassword = function (candidate) {
