@@ -25,7 +25,7 @@ router.post('/', orderLimiter, auth,
   body('sets.*').isArray({ min: 2, max: 10 }),
   body('sets.*.*.product').custom(objectId),
   body('sets.*.*.variantId').custom(objectId),
-  body('paymentMethod').isIn(['pouzecem', 'kartica']),
+  body('paymentMethod').equals('pouzecem').withMessage('Plaćanje je moguće samo pouzećem.'),
   body('note').optional().isString().isLength({ max: 1000 }),
   ...addressRules, validate, c.create);
 router.get('/my', auth, c.myOrders);

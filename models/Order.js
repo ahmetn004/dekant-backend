@@ -23,6 +23,7 @@ const orderSchema = new mongoose.Schema({
     postalCode: { type: String, required: true, maxlength: 20 },
     country: { type: String, required: true, maxlength: 100 }
   },
+  // 'kartica' ostaje samo zbog starih narudžbi; nove ruta prima isključivo s pouzećem.
   paymentMethod: { type: String, enum: ['pouzecem', 'kartica'], required: true },
   itemsPrice: { type: Number, required: true, min: 0 },
   shippingPrice: { type: Number, required: true, min: 0 },
