@@ -18,7 +18,8 @@ const { generalLimiter } = require('./middleware/rateLimiters');
 
 const app = express();
 app.disable('x-powered-by');
-if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+// Broj proxyja ispred servera. Ako je pogrešan, svi kupci dijele jednu IP adresu i jedan limit prijava.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 
 app.use(helmet({
   contentSecurityPolicy: {
@@ -68,6 +69,8 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', {
 }));
 
 app.use('/api', generalLimiter);
+// Zahtjevi idu preko domene frontenda, a njegov CDN ne smije čuvati odgovore sa podacima kupaca.
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'private, no-cache'); next(); });
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api', require('./routes/reviewRoutes'));
