@@ -20,6 +20,10 @@ function errorHandler(err, req, res, next) {
   if (err.isOperational) {
     return res.status(err.statusCode).json({ success: false, message: err.message });
   }
+  // Greške čitanja zahtjeva: neispravan JSON, preveliko tijelo, neispravno kodirana adresa
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ success: false, message: 'Invalid request' });
+  }
   console.error('Unhandled application error:', err.name || 'Error');
   res.status(500).json({
     success: false,

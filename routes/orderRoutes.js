@@ -1,12 +1,12 @@
 const router = require('express').Router();
 const { param, body, query } = require('express-validator');
+const objectId = require('../utils/objectId');
 const validate = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const { orderLimiter } = require('../middleware/rateLimiters');
 const c = require('../controllers/orderController');
 
-const objectId = (value) => /^[a-f\d]{24}$/i.test(value);
 const addressRules = [
   body('shippingAddress.fullName').isString().trim().isLength({ min: 2, max: 100 }),
   body('shippingAddress.phone').isString().trim().isLength({ min: 5, max: 30 }),

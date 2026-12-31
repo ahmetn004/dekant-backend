@@ -1,12 +1,13 @@
 const router = require('express').Router();
 const { param, body, query } = require('express-validator');
+const objectId = require('../utils/objectId');
 const validate = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const upload = require('../middleware/upload');
+const publicCache = require('../middleware/publicCache');
 const c = require('../controllers/productController');
 
-const objectId = (value) => /^[a-f\d]{24}$/i.test(value);
 const validImage = (value) => {
   if (typeof value !== 'string' || /\s/.test(value) || value.includes('..') || value.includes('\\') || value.startsWith('//')) return false;
   if (value.startsWith('/perfumes/')) return /^\/perfumes\/[^/]+\.(jpg|jpeg|png|webp)$/i.test(value);
@@ -50,7 +51,7 @@ router.get('/', [
   query('featured').optional().isIn(['true', 'false']),
   query('sort').optional().isIn(['name', 'brand', 'price', 'rating', 'createdAt']),
   query('order').optional().isIn(['asc', 'desc'])
-], validate, c.list);
+], validate, publicCache, c.list);
 router.get('/brands', c.brands);
 router.get('/:idOrSlug', c.getOne);
 router.post('/', auth, admin, body('name').isString().trim().notEmpty(), body('brand').isString().trim().notEmpty(), productBody, validate, c.create);

@@ -18,6 +18,12 @@ function refreshCookieOptions() {
   };
 }
 
+// cookie-parser od vrijednosti „j:{...}” napravi objekat, a ovdje se prima samo tekst.
+function readRefreshCookie(req) {
+  const value = req.cookies.refreshToken;
+  return typeof value === 'string' ? value : '';
+}
+
 async function issueRefreshToken(user, req) {
   const value = createRefreshTokenValue();
   await RefreshToken.create({
@@ -66,7 +72,7 @@ exports.login = catchAsync(async (req, res) => {
 });
 
 exports.refresh = catchAsync(async (req, res) => {
-  const oldValue = req.cookies.refreshToken;
+  const oldValue = readRefreshCookie(req);
   if (!oldValue) throw new AppError('Authentication required', 401);
   const oldHash = hashToken(oldValue);
   const oldToken = await RefreshToken.findOne({ tokenHash: oldHash });
@@ -91,7 +97,7 @@ exports.refresh = catchAsync(async (req, res) => {
 });
 
 exports.logout = catchAsync(async (req, res) => {
-  const value = req.cookies.refreshToken;
+  const value = readRefreshCookie(req);
   if (value) await RefreshToken.updateOne({ tokenHash: hashToken(value), revokedAt: null }, { $set: { revokedAt: new Date() } });
   res.clearCookie('refreshToken', refreshCookieOptions());
   res.json({ success: true, data: { message: 'Logged out' } });

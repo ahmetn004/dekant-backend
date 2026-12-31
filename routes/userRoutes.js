@@ -1,11 +1,10 @@
 const router = require('express').Router();
 const { param, query, body } = require('express-validator');
+const objectId = require('../utils/objectId');
 const validate = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const c = require('../controllers/adminUserController');
-
-const objectId = (value) => /^[a-f\d]{24}$/i.test(value);
 
 router.get('/', auth, admin,
   query('page').optional().isInt({ min: 1 }),

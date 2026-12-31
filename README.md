@@ -31,6 +31,35 @@ npm run dev
 
 The API runs at `http://localhost:3000` by default.
 
+## Tests and deployment
+
+```bash
+npm test
+```
+
+The tests start the real server in production mode with an empty in-memory MongoDB, so they need no `.env` and never touch the real database. The first run downloads MongoDB (large on Windows). To use an existing `mongod`, set `MONGOMS_SYSTEM_BINARY` to its path.
+
+- `.github/workflows/ci.yml` runs the tests and `npm audit` on every push to `main` and on every pull request.
+- Render deploys `main`. With **Settings > Auto-Deploy** set to **After CI Checks Pass**, a commit whose tests fail is not deployed.
+- `.github/dependabot.yml` opens pull requests for outdated packages and actions every Monday.
+
+## Rate limits
+
+Per 15 minutes. The wider limit counts the address the request really came from, so a forged `X-Forwarded-For` does not help.
+
+| Requests | Per visitor | Per sending address |
+| --- | --- | --- |
+| All `/api` routes | 600 | 6000 |
+| Login, failed only | 10 | 100 |
+| Registration | 10 | 100 |
+| Session refresh | 60 | 1500 |
+| Password change, failed only | 10 | 100 |
+| Orders | 20 | 200 |
+| Reviews | 20 | 200 |
+| Images | 3000 | 30000 |
+
+Over the limit the API responds with `429` and a `Retry-After` header. Counters are kept in memory and reset when the server restarts.
+
 ## Environment variables
 
 - `NODE_ENV`: `development` or `production`

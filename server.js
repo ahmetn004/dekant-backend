@@ -70,6 +70,7 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', {
 
 app.use('/api', generalLimiter);
 // Zahtjevi idu preko domene frontenda, a njegov CDN ne smije čuvati odgovore sa podacima kupaca.
+// Izuzetak su liste koje su iste za sve (middleware/publicCache).
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'private, no-cache'); next(); });
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));

@@ -6,7 +6,9 @@
 - Explicit CORS origin allowlist with credentials
 - Production HTTPS enforcement
 - Request size limits and parameter pollution protection
-- Recursive rejection of MongoDB operator keys and dotted keys
+- Recursive rejection of MongoDB operator keys, dotted keys and prototype keys in body, query and params
+- No SQL is used. Database injection means MongoDB operators, and `test/security.test.js` covers both kinds of input
+- Identifiers, email addresses and the refresh cookie are accepted only as plain strings
 - Mongoose strict schemas and sanitizeFilter
 - bcrypt cost 12 and password policy enforcement
 - HS256 access JWT verification and DB-backed current user role
@@ -20,7 +22,8 @@
 - Server-calculated order prices
 - ObjectId validation, regex escaping, pagination limits, and field whitelists
 - Centralized sanitized errors and sensitive request logging avoidance
-- General, authentication, order, and image rate limits
+- Separate rate limits for login, registration, session refresh, password change, orders, reviews and images, per visitor and per sending address (forged `X-Forwarded-For` does not bypass them)
+- Tests and `npm audit` on every push, weekly dependency updates through Dependabot
 - Image uploads are admin only, limited to 2 MB, and checked by file content (JPEG, PNG, WebP); images are served with `nosniff` and a fixed Content-Type
 - Wishlist mutations and admin user-management routes inherit the general API rate limit
 - Wishlist and admin identifier parameters require validated MongoDB ObjectIds

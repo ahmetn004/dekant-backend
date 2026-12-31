@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Europe/Belgrade
+    open-pull-requests-limit: 5
+    groups:
+      # Manje nadogradnje stižu zajedno u jednom zahtjevu, a velike svaka posebno.
+      manje-nadogradnje:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Europe/Belgrade
